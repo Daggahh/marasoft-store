@@ -412,7 +412,6 @@ class ProductManager {
 
   setupEventListeners() {
     const sortSelect = document.getElementById("sort-select");
-    const pageSizeSelect = document.getElementById("page-size");
 
     if (sortSelect) {
       sortSelect.addEventListener("change", (e) => {
@@ -420,17 +419,6 @@ class ProductManager {
         this.currentPage = 1;
         this.renderProducts();
         this.renderPagination();
-        this.updateResultsInfo();
-      });
-    }
-
-    if (pageSizeSelect) {
-      pageSizeSelect.addEventListener("change", (e) => {
-        this.itemsPerPage = parseInt(e.target.value);
-        this.currentPage = 1;
-        this.renderProducts();
-        this.renderPagination();
-        this.updateResultsInfo();
       });
     }
   }
@@ -469,12 +457,13 @@ class ProductManager {
 
     this.attachAddToCartListeners();
     this.updateProductsCount();
+
+    if (window.shoppingCart) {
+      window.shoppingCart.updateProductButtons();
+    }
   }
 
   createProductCard(product) {
-    const discountBadge = product.discount
-      ? `<span class="badge-discount">-${product.discount}%</span>`
-      : "";
     const oldPrice = product.oldPrice
       ? `<span class="old-price">₦${product.oldPrice.toLocaleString()}</span>`
       : "";
@@ -489,20 +478,23 @@ class ProductManager {
         <div class="product-image">
           <img src="${product.thumbnailUrl}" alt="${
       product.name
-    } image" loading="lazy" width="400" height="400" />
-          ${discountBadge}
+    } image" loading="lazy" width="300" height="300" />
         </div>
         <div class="product-info">
+          <div class="product-store">${product.brand}</div>
           <h3 class="product-name">${product.name}</h3>
-          <div class="product-meta">
-            <span class="brand">${product.brand}</span>
-            <div class="rating" aria-hidden="true">${stars} <span class="reviews">(${
-      product.reviewsCount
-    })</span></div>
-          </div>
           <div class="price-row">
             <span class="price">₦${product.price.toLocaleString()}</span>
             ${oldPrice}
+            ${
+              product.discount
+                ? `<span class="discount-badge">-${product.discount}%</span>`
+                : ""
+            }
+          </div>
+          <div class="rating-row">
+            <div class="rating" aria-hidden="true">${stars}</div>
+            <span class="reviews">(${product.reviewsCount})</span>
           </div>
           <button class="add-to-cart-btn" data-product-id="${
             product.id
@@ -515,10 +507,10 @@ class ProductManager {
   attachAddToCartListeners() {
     document.querySelectorAll(".add-to-cart-btn").forEach((button) => {
       button.addEventListener("click", (e) => {
-        const productId = e.target.dataset.productId;
-        const product = this.products.find((p) => p.id == productId);
+        const productId = parseInt(e.target.dataset.productId);
+        const product = this.products.find((p) => p.id === productId);
 
-        if (product) {
+        if (product && window.shoppingCart) {
           const cartItem = {
             id: product.id,
             name: product.name,
@@ -526,9 +518,7 @@ class ProductManager {
             image: product.thumbnailUrl,
           };
 
-          if (window.shoppingCart) {
-            window.shoppingCart.addToCart(cartItem);
-          }
+          window.shoppingCart.addToCart(cartItem);
         }
       });
     });
@@ -543,12 +533,17 @@ class ProductManager {
       return;
     }
 
-    let paginationHTML = "";
+    let paginationHTML = '<div class="pagination-wrapper">';
 
     if (this.currentPage > 1) {
-      paginationHTML += `<button class="pagination-btn" onclick="productManager.goToPage(${
+      paginationHTML += `<button class="pagination-btn prev" onclick="productManager.goToPage(${
         this.currentPage - 1
-      })">Previous</button>`;
+      })">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+        Previous
+      </button>`;
     }
 
     for (let i = 1; i <= totalPages; i++) {
@@ -560,16 +555,22 @@ class ProductManager {
         const isActive = i === this.currentPage ? "active" : "";
         paginationHTML += `<button class="pagination-btn ${isActive}" onclick="productManager.goToPage(${i})">${i}</button>`;
       } else if (i === this.currentPage - 3 || i === this.currentPage + 3) {
-        paginationHTML += `<span class="pagination-btn" style="cursor: default;">...</span>`;
+        paginationHTML += `<span class="pagination-ellipsis">...</span>`;
       }
     }
 
     if (this.currentPage < totalPages) {
-      paginationHTML += `<button class="pagination-btn" onclick="productManager.goToPage(${
+      paginationHTML += `<button class="pagination-btn next" onclick="productManager.goToPage(${
         this.currentPage + 1
-      })">Next</button>`;
+      })">
+        Next
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+      </button>`;
     }
 
+    paginationHTML += "</div>";
     paginationContainer.innerHTML = paginationHTML;
   }
 
@@ -577,7 +578,6 @@ class ProductManager {
     this.currentPage = page;
     this.renderProducts();
     this.renderPagination();
-    this.updateResultsInfo();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -593,4 +593,5 @@ let productManager;
 
 document.addEventListener("DOMContentLoaded", () => {
   productManager = new ProductManager();
+  window.productManager = productManager;
 });

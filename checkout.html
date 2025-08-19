@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout - Marasoft Store</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body>
+    <div class="container isIndex">
+      <div class="background background-texture"></div>
+
+      <header class="site-header">
+        <div class="header-content">
+          <div class="logo">
+            <h1><a href="index.html">Marasoft Store</a></h1>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="checkout-page">
+          <h2>Checkout</h2>
+
+          <div class="checkout-content">
+            <div class="customer-details">
+              <h3>Billing Information</h3>
+              <form id="checkout-form" class="checkout-form">
+                <div class="form-group">
+                  <label for="fullname">Full Name</label>
+                  <input type="text" id="fullname" name="fullname" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="email">Email Address</label>
+                  <input type="email" id="email" name="email" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="phone">Phone Number</label>
+                  <input type="tel" id="phone" name="phone" required />
+                </div>
+              </form>
+            </div>
+
+            <div class="order-summary">
+              <h3>Order Summary</h3>
+              <div id="order-items">
+                <!-- Order items will be populated by JavaScript -->
+              </div>
+              <div class="order-total" id="order-total">
+                <!-- Order total will be populated by JavaScript -->
+              </div>
+              <button id="pay-now-btn" class="pay-btn">Complete Payment</button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="site-footer unique-footer">
+        <div class="container">
+          <p>&copy; 2025 Marasoft Store. All rights reserved.</p>
+        </div>
+      </footer>
+
+      <button
+        class="scroll-to-top"
+        id="scroll-to-top"
+        aria-label="Scroll to top"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m18 15-6-6-6 6" />
+        </svg>
+      </button>
+    </div>
+
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/checkout.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const scrollToTopBtn = document.getElementById("scroll-to-top");
+        window.addEventListener("scroll", () => {
+          if (window.pageYOffset > 300) {
+            scrollToTopBtn.classList.add("show");
+          } else {
+            scrollToTopBtn.classList.remove("show");
+          }
+        });
+
+        scrollToTopBtn.addEventListener("click", () => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -8,6 +8,19 @@ class ShoppingCart {
     this.updateCartCount();
   }
 
+  getCurrentUser() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlUser = urlParams.get("username");
+    const storedUser = localStorage.getItem("current_user");
+
+    if (urlUser) {
+      localStorage.setItem("current_user", urlUser);
+      return urlUser;
+    }
+
+    return storedUser || "guest";
+  }
+
   loadCart() {
     const currentUser = this.getCurrentUser();
     if (!currentUser || currentUser === "guest") {
@@ -27,19 +40,6 @@ class ShoppingCart {
     localStorage.setItem("marasoft_cart", JSON.stringify(allCarts));
   }
 
-  getCurrentUser() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const urlUser = urlParams.get("username");
-    const storedUser = localStorage.getItem("current_user");
-
-    if (urlUser) {
-      localStorage.setItem("current_user", urlUser);
-      return urlUser;
-    }
-
-    return storedUser || "guest";
-  }
-
   addToCart(product) {
     const currentUser = this.getCurrentUser();
     if (!currentUser || currentUser === "guest") {
@@ -51,7 +51,7 @@ class ShoppingCart {
 
     if (existingItem) {
       existingItem.quantity = (existingItem.quantity || 1) + 1;
-      this.showTopNotification("✓ Item quantity has been updated", "success");
+      this.showTopNotification("✔ Product added successfully", "success");
     } else {
       this.cart.push({
         id: product.id,
@@ -61,7 +61,7 @@ class ShoppingCart {
         quantity: 1,
         addedAt: new Date().toISOString(),
       });
-      this.showTopNotification("✓ Product added successfully", "success");
+      this.showTopNotification("✔ Product added successfully", "success");
     }
 
     this.saveCart();
@@ -80,11 +80,11 @@ class ShoppingCart {
     if (existingItem) {
       if (existingItem.quantity > 1) {
         existingItem.quantity--;
-        this.showTopNotification("✓ Item quantity has been updated", "success");
+        this.showTopNotification("✔ Item quantity has been updated", "success");
       } else {
         this.cart = this.cart.filter((item) => item.id !== productId);
         this.showTopNotification(
-          "✓ Product was removed from cart successfully",
+          "✔ Product was removed from cart successfully",
           "success"
         );
       }
@@ -121,6 +121,9 @@ class ShoppingCart {
             <button class="quantity-btn" onclick="event.stopPropagation(); window.shoppingCart.addToCartFromButton(${productId})">+</button>
           </div>
         `;
+      } else if (button) {
+        button.classList.remove("in-cart");
+        button.innerHTML = "Add to Cart";
       }
     });
   }

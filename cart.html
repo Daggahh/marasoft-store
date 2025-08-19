@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shopping Cart - Marasoft Store</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body>
+    <div class="container isIndex">
+      <div class="background background-texture"></div>
+
+      <header class="site-header">
+        <div class="header-content">
+          <div class="logo">
+            <h1><a href="index.html">Marasoft Store</a></h1>
+          </div>
+          <nav class="nav-menu">
+            <a href="index.html" class="nav-link">Continue Shopping</a>
+            <a href="php/logout.php" class="nav-link">Logout</a>
+          </nav>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="cart-page">
+          <h2>Shopping Cart</h2>
+
+          <div class="cart-content">
+            <div class="cart-items" id="cart-items">
+              <!-- Cart items will be populated by JavaScript -->
+            </div>
+
+            <div class="cart-summary" id="cart-summary">
+              <!-- Cart summary will be populated by JavaScript -->
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="site-footer unique-footer">
+        <div class="container">
+          <p>&copy; 2025 Marasoft Store. All rights reserved.</p>
+        </div>
+      </footer>
+
+      <button
+        class="scroll-to-top"
+        id="scroll-to-top"
+        aria-label="Scroll to top"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m18 15-6-6-6 6" />
+        </svg>
+      </button>
+    </div>
+
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/cart.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const scrollToTopBtn = document.getElementById("scroll-to-top");
+        window.addEventListener("scroll", () => {
+          if (window.pageYOffset > 300) {
+            scrollToTopBtn.classList.add("show");
+          } else {
+            scrollToTopBtn.classList.remove("show");
+          }
+        });
+
+        scrollToTopBtn.addEventListener("click", () => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    </script>
+  </body>
+</html>
