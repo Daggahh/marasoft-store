@@ -65,18 +65,7 @@
         const passwordToggle = document.getElementById("password-toggle");
         const passwordInput = document.getElementById("password");
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const signupSuccess = urlParams.get("success");
-        const signupUsername = urlParams.get("username");
-
-        if (signupSuccess === "registered" && window.shoppingCart) {
-          const displayName = signupUsername
-            ? decodeURIComponent(signupUsername)
-            : "New User";
-          window.shoppingCart.showSignupNotification(displayName);
-          const newUrl = window.location.pathname;
-          window.history.replaceState({}, document.title, newUrl);
-        }
+        // Signup welcome is shown on index after first login only
 
         function togglePasswordVisibility() {
           if (passwordInput.type === "password") {

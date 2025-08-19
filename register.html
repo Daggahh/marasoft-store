@@ -229,8 +229,14 @@
                   "Account created successfully!<br/>Please login to continue shopping.",
                   true
                 );
+                try {
+                  const newUsername = document.getElementById("username").value.trim();
+                  if (newUsername) {
+                    localStorage.setItem("just_registered_username", newUsername);
+                  }
+                } catch (e) {}
                 setTimeout(() => {
-                  window.location.href = "login.html?success=registered";
+                  window.location.href = "login.html";
                 }, 2000);
               } else {
                 if (data.errors && data.errors.length > 0) {
