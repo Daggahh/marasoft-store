@@ -7,9 +7,9 @@
     <link rel="stylesheet" href="assets/css/style.css" />
   </head>
   <body>
-    <div class="container">
+    <div class="container" style="min-height: 100vh">
       <div class="background background-texture"></div>
-      
+
       <header class="site-header">
         <div class="header-content">
           <div class="logo">
@@ -25,10 +25,16 @@
       </header>
 
       <main class="main-content">
-        <div class="container">
+        <div
+          class="container"
+          style="max-width: 1200px; margin: 0 auto; padding: 0 1rem"
+        >
           <section class="hero-section">
             <h2>Ultimate Gaming Experience</h2>
-            <p>Discover premium gaming gear, consoles, and accessories for the ultimate gaming setup</p>
+            <p>
+              Discover premium gaming gear, consoles, and accessories for the
+              ultimate gaming setup
+            </p>
           </section>
 
           <div class="sort-container">
@@ -75,21 +81,28 @@
     <script src="assets/js/main.js"></script>
     <script src="assets/js/pagination.js"></script>
     <script>
-      document.addEventListener('DOMContentLoaded', function() {
+      document.addEventListener("DOMContentLoaded", function () {
         const urlParams = new URLSearchParams(window.location.search);
-        const loginSuccess = urlParams.get('login');
-        const username = urlParams.get('username');
+        const loginSuccess = urlParams.get("login");
+        const username = urlParams.get("username");
 
         if (!window.shoppingCart) return;
 
-        if (loginSuccess === 'success') {
-          const storedNewUser = localStorage.getItem('just_registered_username');
-          const displayName = username ? decodeURIComponent(username) : (storedNewUser || 'User');
+        if (loginSuccess === "success") {
+          const storedNewUser = localStorage.getItem(
+            "just_registered_username"
+          );
+          const displayName = username
+            ? decodeURIComponent(username)
+            : storedNewUser || "User";
 
-          if (storedNewUser && storedNewUser.toLowerCase() === (username || '').toLowerCase()) {
+          if (
+            storedNewUser &&
+            storedNewUser.toLowerCase() === (username || "").toLowerCase()
+          ) {
             // First login after registration
             window.shoppingCart.showSignupNotification(displayName);
-            localStorage.removeItem('just_registered_username');
+            localStorage.removeItem("just_registered_username");
           } else {
             // Returning user login
             window.shoppingCart.showLoginNotification(displayName);
