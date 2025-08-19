@@ -65,23 +65,8 @@
       </button>
     </div>
 
+    <script src="assets/js/app.js"></script>
     <script src="assets/js/main.js"></script>
     <script src="assets/js/cart.js"></script>
-    <script>
-      document.addEventListener("DOMContentLoaded", function () {
-        const scrollToTopBtn = document.getElementById("scroll-to-top");
-        window.addEventListener("scroll", () => {
-          if (window.pageYOffset > 300) {
-            scrollToTopBtn.classList.add("show");
-          } else {
-            scrollToTopBtn.classList.remove("show");
-          }
-        });
-
-        scrollToTopBtn.addEventListener("click", () => {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-      });
-    </script>
   </body>
 </html>

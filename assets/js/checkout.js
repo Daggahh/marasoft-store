@@ -1,14 +1,14 @@
 class CheckoutManager {
   constructor() {
-    this.waitForShoppingCart();
+    this.waitForDependencies();
   }
 
-  waitForShoppingCart() {
-    if (window.shoppingCart) {
+  waitForDependencies() {
+    if (window.shoppingCart && window.appManager) {
       this.cart = window.shoppingCart.cart;
       this.init();
     } else {
-      setTimeout(() => this.waitForShoppingCart(), 50);
+      setTimeout(() => this.waitForDependencies(), 50);
     }
   }
 
@@ -26,6 +26,8 @@ class CheckoutManager {
     const orderItems = document.getElementById("order-items");
     const orderTotal = document.getElementById("order-total");
 
+    if (!orderItems || !orderTotal) return;
+
     let total = 0;
     let itemsHTML = "";
 
@@ -34,18 +36,15 @@ class CheckoutManager {
       const itemTotal = price * (item.quantity || 1);
       total += itemTotal;
 
-      itemsHTML += `
-        <div class="order-item">
-          <span class="item-name">${item.name}</span>
-          <span class="item-quantity">Qty: ${item.quantity || 1}</span>
-          <span class="item-price">${item.price}</span>
-        </div>
-      `;
+      itemsHTML += this.createOrderItemHTML(item);
     });
 
     orderItems.innerHTML = itemsHTML;
 
-    const totalItems = this.cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+    const totalItems = this.cart.reduce(
+      (sum, item) => sum + (item.quantity || 1),
+      0
+    );
     orderTotal.innerHTML = `
       <div class="total-row">
         <span>Total (${totalItems} items)</span>
@@ -56,13 +55,25 @@ class CheckoutManager {
     this.totalAmount = total;
   }
 
+  createOrderItemHTML(item) {
+    return `
+      <div class="order-item">
+        <span class="item-name">${item.name}</span>
+        <span class="item-quantity">Qty: ${item.quantity || 1}</span>
+        <span class="item-price">${item.price}</span>
+      </div>
+    `;
+  }
+
   extractPrice(priceString) {
     return parseInt(priceString.replace(/[^\d]/g, ""));
   }
 
   attachEventListeners() {
     const payBtn = document.getElementById("pay-now-btn");
-    payBtn.addEventListener("click", () => this.processPayment());
+    if (payBtn) {
+      payBtn.addEventListener("click", () => this.processPayment());
+    }
   }
 
   validateForm() {
@@ -102,7 +113,7 @@ class CheckoutManager {
     payBtn.textContent = "Processing...";
 
     try {
-      const reference = this.generateReference();
+      const reference = window.appManager.generateReference();
 
       const paymentData = {
         public_key: "MSFT_live_S4X0Q0AQOVGR0AAX3I55BKLOUFZM6R0",
@@ -114,7 +125,10 @@ class CheckoutManager {
         phone_number: customerData.phone,
         amount: this.totalAmount * 100,
         currency: "NGN",
-        description: `Payment for ${this.cart.reduce((sum, item) => sum + (item.quantity || 1), 0)} items from Marasoft Store`,
+        description: `Payment for ${this.cart.reduce(
+          (sum, item) => sum + (item.quantity || 1),
+          0
+        )} items from Marasoft Store`,
       };
 
       const response = await fetch(
@@ -131,6 +145,7 @@ class CheckoutManager {
       const result = await response.json();
 
       if (result.status === "success" && result.checkout_url) {
+        this.saveCompletedOrder(customerData, reference);
         window.location.href = result.checkout_url;
       } else {
         throw new Error(result.message || "Payment initialization failed");
@@ -143,8 +158,17 @@ class CheckoutManager {
     }
   }
 
-  generateReference() {
-    return "MSP_" + Date.now() + "_" + Math.random().toString(36).substr(2, 9);
+  saveCompletedOrder(customerData, reference) {
+    const order = {
+      id: reference,
+      date: new Date().toISOString(),
+      status: "processing",
+      customer: customerData,
+      items: [...this.cart],
+      total: `₦${this.totalAmount.toLocaleString()}`,
+    };
+
+    window.appManager.saveUserOrder(order);
   }
 
   showError(message) {
@@ -152,7 +176,10 @@ class CheckoutManager {
     if (!errorEl) {
       errorEl = document.createElement("div");
       errorEl.className = "error-message";
-      document.querySelector(".checkout-form").prepend(errorEl);
+      const checkoutForm = document.querySelector(".checkout-form");
+      if (checkoutForm) {
+        checkoutForm.prepend(errorEl);
+      }
     }
 
     errorEl.textContent = message;
@@ -165,5 +192,7 @@ class CheckoutManager {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  new CheckoutManager();
+  if (document.getElementById("order-items")) {
+    new CheckoutManager();
+  }
 });

@@ -6,19 +6,19 @@ class ShoppingCart {
 
   init() {
     this.updateCartCount();
+    this.waitForAppManager();
+  }
+
+  waitForAppManager() {
+    if (window.appManager) {
+      this.appManager = window.appManager;
+    } else {
+      setTimeout(() => this.waitForAppManager(), 50);
+    }
   }
 
   getCurrentUser() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const urlUser = urlParams.get("username");
-    const storedUser = localStorage.getItem("current_user");
-
-    if (urlUser) {
-      localStorage.setItem("current_user", urlUser);
-      return urlUser;
-    }
-
-    return storedUser || "guest";
+    return window.appManager ? window.appManager.getCurrentUser() : "guest";
   }
 
   loadCart() {
@@ -38,6 +38,12 @@ class ShoppingCart {
     const allCarts = JSON.parse(localStorage.getItem("marasoft_cart") || "{}");
     allCarts[currentUser] = this.cart;
     localStorage.setItem("marasoft_cart", JSON.stringify(allCarts));
+
+    document.dispatchEvent(
+      new CustomEvent("cartUpdated", {
+        detail: { cart: this.cart, user: currentUser },
+      })
+    );
   }
 
   addToCart(product) {
@@ -51,7 +57,7 @@ class ShoppingCart {
 
     if (existingItem) {
       existingItem.quantity = (existingItem.quantity || 1) + 1;
-      this.showTopNotification("✔ Product added successfully", "success");
+      this.showTopNotification("✅ Product added successfully", "success");
     } else {
       this.cart.push({
         id: product.id,
@@ -61,7 +67,7 @@ class ShoppingCart {
         quantity: 1,
         addedAt: new Date().toISOString(),
       });
-      this.showTopNotification("✔ Product added successfully", "success");
+      this.showTopNotification("✅ Product added successfully", "success");
     }
 
     this.saveCart();
@@ -80,11 +86,14 @@ class ShoppingCart {
     if (existingItem) {
       if (existingItem.quantity > 1) {
         existingItem.quantity--;
-        this.showTopNotification("✔ Item quantity has been updated", "success");
+        this.showTopNotification(
+          "✅ Item quantity has been updated",
+          "success"
+        );
       } else {
         this.cart = this.cart.filter((item) => item.id !== productId);
         this.showTopNotification(
-          "✔ Product was removed from cart successfully",
+          "✅ Product was removed from cart successfully",
           "success"
         );
       }
@@ -96,13 +105,15 @@ class ShoppingCart {
   }
 
   updateCartCount() {
-    const countElement = document.querySelector(".cart-count");
-    if (countElement) {
+    const countElements = document.querySelectorAll(".cart-count");
+    if (countElements.length > 0) {
       const totalItems = this.cart.reduce(
         (sum, item) => sum + (item.quantity || 1),
         0
       );
-      countElement.textContent = totalItems;
+      countElements.forEach((element) => {
+        element.textContent = totalItems;
+      });
     }
   }
 
@@ -215,6 +226,12 @@ class ShoppingCart {
       notification.classList.remove("show");
       setTimeout(() => document.body.removeChild(notification), 300);
     }, 3000);
+  }
+
+  refreshCartFromStorage() {
+    this.cart = this.loadCart();
+    this.updateCartCount();
+    this.updateProductButtons();
   }
 }
 

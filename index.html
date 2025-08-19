@@ -156,78 +156,8 @@
       </button>
     </div>
 
+    <script src="assets/js/app.js"></script>
     <script src="assets/js/main.js"></script>
     <script src="assets/js/pagination.js"></script>
-    <script>
-      document.addEventListener("DOMContentLoaded", function () {
-        const urlParams = new URLSearchParams(window.location.search);
-        const loginSuccess = urlParams.get("login");
-        const username = urlParams.get("username");
-
-        if (!window.shoppingCart) return;
-
-        if (loginSuccess === "success") {
-          const storedNewUser = localStorage.getItem(
-            "just_registered_username"
-          );
-          const displayName = username
-            ? decodeURIComponent(username)
-            : storedNewUser || "User";
-
-          document.getElementById("username-display").textContent = displayName;
-
-          if (
-            storedNewUser &&
-            storedNewUser.toLowerCase() === (username || "").toLowerCase()
-          ) {
-            window.shoppingCart.showSignupNotification(displayName);
-            localStorage.removeItem("just_registered_username");
-          } else {
-            window.shoppingCart.showLoginNotification(displayName);
-          }
-
-          localStorage.setItem("current_user", displayName);
-          const basePath = window.location.pathname.replace(/index\.html$/, "");
-          window.history.replaceState({}, document.title, basePath);
-        }
-
-        const userDropdown = document.querySelector(".user-dropdown");
-        const dropdownBtn = document.querySelector(".user-dropdown-btn");
-        const dropdownMenu = document.querySelector(".dropdown-menu");
-
-        dropdownBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          dropdownMenu.classList.toggle("show");
-          userDropdown.classList.toggle("open");
-        });
-
-        document.addEventListener("click", () => {
-          dropdownMenu.classList.remove("show");
-          userDropdown.classList.remove("open");
-        });
-
-        const scrollToTopBtn = document.getElementById("scroll-to-top");
-        window.addEventListener("scroll", () => {
-          if (window.pageYOffset > 300) {
-            scrollToTopBtn.classList.add("show");
-          } else {
-            scrollToTopBtn.classList.remove("show");
-          }
-        });
-
-        scrollToTopBtn.addEventListener("click", () => {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-
-        const persistedUser = localStorage.getItem("current_user");
-        if (persistedUser) {
-          const nameEl = document.getElementById("username-display");
-          if (nameEl) nameEl.textContent = persistedUser;
-        } else {
-          const nameEl = document.getElementById("username-display");
-          if (nameEl) nameEl.textContent = "User";
-        }
-      });
-    </script>
   </body>
 </html>

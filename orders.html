@@ -83,7 +83,7 @@
 
       <footer class="site-footer unique-footer">
         <div class="container">
-            <p>&copy; 2025 Marasoft Store. All rights reserved.</p>
+          <p>&copy; 2025 Marasoft Store. All rights reserved.</p>
         </div>
       </footer>
 
@@ -108,118 +108,8 @@
       </button>
     </div>
 
+    <script src="assets/js/app.js"></script>
     <script src="assets/js/main.js"></script>
-    <script>
-      document.addEventListener("DOMContentLoaded", function () {
-        const userDropdown = document.querySelector(".user-dropdown");
-        const dropdownBtn = document.querySelector(".user-dropdown-btn");
-        const dropdownMenu = document.querySelector(".dropdown-menu");
-
-        dropdownBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          dropdownMenu.classList.toggle("show");
-          userDropdown.classList.toggle("open");
-        });
-
-        document.addEventListener("click", () => {
-          dropdownMenu.classList.remove("show");
-          userDropdown.classList.remove("open");
-        });
-
-        const scrollToTopBtn = document.getElementById("scroll-to-top");
-        window.addEventListener("scroll", () => {
-          if (window.pageYOffset > 300) {
-            scrollToTopBtn.classList.add("show");
-          } else {
-            scrollToTopBtn.classList.remove("show");
-          }
-        });
-
-        scrollToTopBtn.addEventListener("click", () => {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-
-        const currentUser = localStorage.getItem("current_user") || "User";
-        const nameSpans = document.querySelectorAll("#username-display");
-        nameSpans.forEach((s) => (s.textContent = currentUser));
-        loadOrders();
-      });
-
-      function loadOrders() {
-        const currentUser = getCurrentUser();
-        const orders = getUserOrders(currentUser);
-        const ordersContent = document.getElementById("orders-content");
-
-        if (orders.length === 0) {
-          ordersContent.innerHTML = `
-            <div class="empty-orders">
-              <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
-                <path d="M3 6h18"/>
-                <path d="M16 10a4 4 0 0 1-8 0"/>
-              </svg>
-              <h3>No orders yet</h3>
-              <p>Your order history will appear here once you make your first purchase.</p>
-              <a href="index.html" class="continue-shopping-btn">Start Shopping</a>
-            </div>
-          `;
-        } else {
-          ordersContent.innerHTML = orders
-            .map(
-              (order) => `
-            <div class="order-card">
-              <div class="order-header">
-                <div class="order-info">
-                  <h4>Order #${order.id}</h4>
-                  <span class="order-date">${new Date(
-                    order.date
-                  ).toLocaleDateString()}</span>
-                </div>
-                <span class="order-status ${order.status}">${
-                order.status
-              }</span>
-              </div>
-              <div class="order-items">
-                ${order.items
-                  .map(
-                    (item) => `
-                  <div class="order-item">
-                    <img src="${item.image}" alt="${item.name}">
-                    <div class="item-details">
-                      <h5>${item.name}</h5>
-                      <span class="item-quantity">Qty: ${item.quantity}</span>
-                    </div>
-                    <span class="item-price">${item.price}</span>
-                  </div>
-                `
-                  )
-                  .join("")}
-              </div>
-              <div class="order-total">
-                <strong>Total: ${order.total}</strong>
-              </div>
-            </div>
-          `
-            )
-            .join("");
-        }
-      }
-
-      function getCurrentUser() {
-        const urlParams = new URLSearchParams(window.location.search);
-        return (
-          localStorage.getItem("current_user") ||
-          urlParams.get("username") ||
-          "guest"
-        );
-      }
-
-      function getUserOrders(username) {
-        const allOrders = JSON.parse(
-          localStorage.getItem("user_orders") || "{}"
-        );
-        return allOrders[username] || [];
-      }
-    </script>
+    <script src="assets/js/orders.js"></script>
   </body>
 </html>

@@ -1,13 +1,13 @@
 class CartManager {
   constructor() {
-    this.waitForShoppingCart();
+    this.waitForDependencies();
   }
 
-  waitForShoppingCart() {
-    if (window.shoppingCart) {
+  waitForDependencies() {
+    if (window.shoppingCart && window.appManager) {
       this.init();
     } else {
-      setTimeout(() => this.waitForShoppingCart(), 50);
+      setTimeout(() => this.waitForDependencies(), 50);
     }
   }
 
@@ -26,6 +26,8 @@ class CartManager {
   displayCart() {
     const cartItems = document.getElementById("cart-items");
     const cartSummary = document.getElementById("cart-summary");
+
+    if (!cartItems || !cartSummary) return;
 
     if (this.cart.length === 0) {
       cartItems.innerHTML = `
@@ -47,37 +49,47 @@ class CartManager {
       const itemTotal = price * (item.quantity || 1);
       total += itemTotal;
 
-      itemsHTML += `
-        <div class="cart-item">
-          <div class="item-image">
-            <img src="${item.image}" alt="${item.name}">
-          </div>
-          <div class="item-details">
-            <h4>${item.name}</h4>
-            <p class="item-price">${item.price}</p>
-          </div>
-          <div class="item-actions">
-            <div class="quantity-controls">
-              <button class="quantity-btn" data-index="${index}">-</button>
-              <span class="quantity-display">${item.quantity || 1}</span>
-              <button class="quantity-btn" data-index="${index}">+</button>
-            </div>
-            <button class="remove-btn" data-index="${index}">Remove</button>
-          </div>
-        </div>
-      `;
+      itemsHTML += this.createCartItemHTML(item, index);
     });
 
     cartItems.innerHTML = itemsHTML;
+    cartSummary.innerHTML = this.createCartSummaryHTML(total);
+    this.attachEventListeners();
+  }
 
-    cartSummary.innerHTML = `
+  createCartItemHTML(item, index) {
+    return `
+      <div class="cart-item">
+        <div class="item-image">
+          <img src="${item.image}" alt="${item.name}">
+        </div>
+        <div class="item-details">
+          <h4>${item.name}</h4>
+          <p class="item-price">${item.price}</p>
+        </div>
+        <div class="item-actions">
+          <div class="quantity-controls">
+            <button class="quantity-btn" data-index="${index}" data-action="decrease">-</button>
+            <span class="quantity-display">${item.quantity || 1}</span>
+            <button class="quantity-btn" data-index="${index}" data-action="increase">+</button>
+          </div>
+          <button class="remove-btn" data-index="${index}">Remove</button>
+        </div>
+      </div>
+    `;
+  }
+
+  createCartSummaryHTML(total) {
+    const totalItems = this.cart.reduce(
+      (sum, item) => sum + (item.quantity || 1),
+      0
+    );
+
+    return `
       <div class="summary-card">
         <h3>Order Summary</h3>
         <div class="summary-row">
-          <span>Subtotal (${this.cart.reduce(
-            (sum, item) => sum + (item.quantity || 1),
-            0
-          )} items)</span>
+          <span>Subtotal (${totalItems} items)</span>
           <span>₦${total.toLocaleString()}</span>
         </div>
         <div class="summary-row total">
@@ -87,8 +99,6 @@ class CartManager {
         <button id="proceed-checkout" class="checkout-btn">Proceed to Checkout</button>
       </div>
     `;
-
-    this.attachEventListeners();
   }
 
   extractPrice(priceString) {
@@ -102,13 +112,13 @@ class CartManager {
       if (newQuantity > 0) {
         item.quantity = newQuantity;
         window.shoppingCart.showTopNotification(
-          "✔ Item quantity has been updated",
+          "✅ Item quantity has been updated",
           "success"
         );
       } else {
         this.cart.splice(index, 1);
         window.shoppingCart.showTopNotification(
-          "✔ Product was removed from cart successfully",
+          "✅ Product was removed from cart successfully",
           "success"
         );
       }
@@ -124,7 +134,7 @@ class CartManager {
     this.displayCart();
     window.shoppingCart.updateCartCount();
     window.shoppingCart.showTopNotification(
-      "✔ Product was removed from cart successfully",
+      "✅ Product was removed from cart successfully",
       "success"
     );
   }
@@ -133,8 +143,9 @@ class CartManager {
     document.querySelectorAll(".quantity-btn").forEach((button) => {
       button.addEventListener("click", (e) => {
         const index = parseInt(e.target.dataset.index);
-        const isPlus = e.target.textContent === "+";
-        this.updateQuantity(index, isPlus ? 1 : -1);
+        const action = e.target.dataset.action;
+        const change = action === "increase" ? 1 : -1;
+        this.updateQuantity(index, change);
       });
     });
 
@@ -155,5 +166,7 @@ class CartManager {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  new CartManager();
+  if (document.getElementById("cart-items")) {
+    new CartManager();
+  }
 });
