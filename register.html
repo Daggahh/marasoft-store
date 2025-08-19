@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Account - Marasoft Store</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="background"></div>
+
+      <div class="auth-container">
+        <div class="auth-card">
+          <div class="auth-header">
+            <h1>Create Account</h1>
+            <p>Join Marasoft Store today and start shopping</p>
+          </div>
+
+          <form
+            id="registerForm"
+            action="php/register.php"
+            method="POST"
+            class="auth-form"
+          >
+            <div class="form-group">
+              <label for="fullname">Full Name</label>
+              <input
+                type="text"
+                id="fullname"
+                name="fullname"
+                placeholder="Enter your full name"
+                pattern="[a-zA-Z\s]+"
+                title="Full name should only contain letters and spaces"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter your email address"
+                pattern="[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}"
+                title="Please enter a valid email address"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="username">Username</label>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Choose a username"
+                pattern="[a-zA-Z0-9_]+"
+                title="Username can only contain letters, numbers, and underscores"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="password">Password</label>
+              <div style="position: relative">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="Create a password"
+                  required
+                  minlength="6"
+                />
+                <a href="#0" class="hide-password" id="password-toggle">Show</a>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="confirmPassword">Confirm Password</label>
+              <div style="position: relative">
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  placeholder="Confirm your password"
+                  required
+                  minlength="6"
+                />
+                <a href="#0" class="hide-password" id="confirm-password-toggle"
+                  >Show</a
+                >
+              </div>
+            </div>
+
+            <button type="submit" class="auth-btn">Create Account</button>
+
+            <div class="auth-footer">
+              Already have an account? <a href="login.html">Sign in here</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/js/main.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("registerForm");
+        const passwordToggle = document.getElementById("password-toggle");
+        const confirmPasswordToggle = document.getElementById(
+          "confirm-password-toggle"
+        );
+        const passwordInput = document.getElementById("password");
+        const confirmPasswordInput = document.getElementById("confirmPassword");
+
+        function togglePasswordVisibility(input, toggle) {
+          if (input.type === "password") {
+            input.type = "text";
+            toggle.textContent = "Hide";
+          } else {
+            input.type = "password";
+            toggle.textContent = "Show";
+          }
+        }
+
+        passwordToggle.addEventListener("click", (e) => {
+          e.preventDefault();
+          togglePasswordVisibility(passwordInput, passwordToggle);
+        });
+
+        confirmPasswordToggle.addEventListener("click", (e) => {
+          e.preventDefault();
+          togglePasswordVisibility(confirmPasswordInput, confirmPasswordToggle);
+        });
+
+        function showNotification(message, isSuccess = true) {
+          const notification = document.createElement("div");
+          notification.className = "notification";
+          notification.style.background = isSuccess
+            ? "var(--success-color)"
+            : "var(--error-color)";
+          notification.innerHTML = message;
+
+          document.body.appendChild(notification);
+
+          setTimeout(() => notification.classList.add("show"), 100);
+
+          setTimeout(() => {
+            notification.classList.remove("show");
+            setTimeout(() => document.body.removeChild(notification), 300);
+          }, 3000);
+        }
+
+        function validateForm() {
+          let isValid = true;
+          const errors = [];
+
+          const fullname = document.getElementById("fullname").value.trim();
+          const email = document.getElementById("email").value.trim();
+          const username = document.getElementById("username").value.trim();
+          const password = passwordInput.value;
+          const confirmPassword = confirmPasswordInput.value;
+
+          if (fullname.length < 2) {
+            errors.push("Full name must be at least 2 characters");
+            isValid = false;
+          }
+
+          if (!/^[a-zA-Z\s]+$/.test(fullname)) {
+            errors.push("Full name should only contain letters and spaces");
+            isValid = false;
+          }
+
+          if (!email.match(/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/)) {
+            errors.push("Please enter a valid email address");
+            isValid = false;
+          }
+
+          if (username.length < 3) {
+            errors.push("Username must be at least 3 characters");
+            isValid = false;
+          }
+
+          if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+            errors.push(
+              "Username can only contain letters, numbers, and underscores"
+            );
+            isValid = false;
+          }
+
+          if (password.length < 6) {
+            errors.push("Password must be at least 6 characters");
+            isValid = false;
+          }
+
+          if (password !== confirmPassword) {
+            errors.push("Passwords do not match");
+            isValid = false;
+          }
+
+          if (!isValid) {
+            errors.forEach((error) => {
+              showNotification(error, false);
+            });
+          }
+
+          return isValid;
+        }
+
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          if (!validateForm()) {
+            return;
+          }
+
+          const formData = new FormData(form);
+
+          fetch(form.action, {
+            method: "POST",
+            body: formData,
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              if (data.success) {
+                showNotification(
+                  "Account created successfully!<br/>Please login to continue shopping.",
+                  true
+                );
+                setTimeout(() => {
+                  window.location.href = "login.html?success=registered";
+                }, 2000);
+              } else {
+                if (data.errors && data.errors.length > 0) {
+                  data.errors.forEach((error) => {
+                    showNotification(error, false);
+                  });
+                }
+              }
+            })
+            .catch((error) => {
+              showNotification("An error occurred. Please try again.", false);
+            });
+        });
+      });
+    </script>
+  </body>
+</html>
