@@ -67,10 +67,13 @@
 
         const urlParams = new URLSearchParams(window.location.search);
         const signupSuccess = urlParams.get("success");
+        const signupUsername = urlParams.get("username");
 
         if (signupSuccess === "registered" && window.shoppingCart) {
-          window.shoppingCart.showSignupNotification("New User");
-
+          const displayName = signupUsername
+            ? decodeURIComponent(signupUsername)
+            : "New User";
+          window.shoppingCart.showSignupNotification(displayName);
           const newUrl = window.location.pathname;
           window.history.replaceState({}, document.title, newUrl);
         }

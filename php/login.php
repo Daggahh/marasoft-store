@@ -26,7 +26,10 @@ try {
         $_SESSION['fullname'] = $user['fullname'];
         $_SESSION['email'] = $user['email'];
         
-        echo json_encode(['success' => true, 'redirect' => '../index.html?login=success&username=' . urlencode($user['username'])]);
+        $appRoot = rtrim(dirname(dirname($_SERVER['SCRIPT_NAME'])), '/');
+        $redirect = $appRoot . '/index.html?login=success&username=' . urlencode($user['username']);
+        
+        echo json_encode(['success' => true, 'redirect' => $redirect]);
         exit();
     } else {
         echo json_encode(['success' => false, 'errors' => ['Invalid username/email or password']]);
