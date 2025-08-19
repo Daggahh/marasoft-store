@@ -45,6 +45,8 @@ class AppManager {
 
     if (!userDropdown || !dropdownBtn || !dropdownMenu) return;
 
+    this.updateUserDropdownContent();
+
     dropdownBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       dropdownMenu.classList.toggle("show");
@@ -55,6 +57,33 @@ class AppManager {
       dropdownMenu.classList.remove("show");
       userDropdown.classList.remove("open");
     });
+  }
+
+  updateUserDropdownContent() {
+    const dropdownMenu = document.querySelector(".dropdown-menu");
+    if (!dropdownMenu) return;
+
+    if (this.isUserAuthenticated()) {
+      dropdownMenu.innerHTML = `
+        <a href="orders.html" class="dropdown-item orders-link">Orders</a>
+        <div class="dropdown-divider"></div>
+        <a href="php/logout.php" class="dropdown-item logout-link">Logout</a>
+      `;
+    } else {
+      dropdownMenu.innerHTML = `
+        <a href="login.html" class="dropdown-item login-link">Login</a>
+        <div class="dropdown-divider"></div>
+        <a href="register.html" class="dropdown-item register-link">Register</a>
+      `;
+    }
+  }
+
+  isUserAuthenticated() {
+    return (
+      this.currentUser &&
+      this.currentUser !== "User" &&
+      this.currentUser !== "guest"
+    );
   }
 
   setupScrollToTop() {

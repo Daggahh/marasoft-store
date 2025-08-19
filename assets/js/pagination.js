@@ -411,14 +411,41 @@ class ProductManager {
   }
 
   setupEventListeners() {
-    const sortSelect = document.getElementById("sort-select");
+    const sortDropdown = document.querySelector(".sort-dropdown");
+    const sortDropdownBtn = document.getElementById("sort-dropdown-btn");
+    const sortDropdownMenu = document.querySelector(".sort-dropdown-menu");
+    const sortItems = document.querySelectorAll(
+      ".sort-dropdown-menu .dropdown-item"
+    );
 
-    if (sortSelect) {
-      sortSelect.addEventListener("change", (e) => {
-        this.currentSort = e.target.value;
-        this.currentPage = 1;
-        this.renderProducts();
-        this.renderPagination();
+    if (sortDropdown && sortDropdownBtn && sortDropdownMenu) {
+      sortDropdownBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        sortDropdownMenu.classList.toggle("show");
+        sortDropdown.classList.toggle("open");
+      });
+
+      sortItems.forEach((item) => {
+        item.addEventListener("click", (e) => {
+          const value = e.target.dataset.value;
+          const displayText = e.target.textContent;
+
+          this.currentSort = value;
+          this.currentPage = 1;
+
+          document.getElementById("sort-display").textContent = displayText;
+
+          sortDropdownMenu.classList.remove("show");
+          sortDropdown.classList.remove("open");
+
+          this.renderProducts();
+          this.renderPagination();
+        });
+      });
+
+      document.addEventListener("click", () => {
+        sortDropdownMenu.classList.remove("show");
+        sortDropdown.classList.remove("open");
       });
     }
   }

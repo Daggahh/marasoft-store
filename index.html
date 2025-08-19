@@ -96,21 +96,30 @@
               <div class="sort-selector" id="sort-wrapper">
                 <label for="sort-select">Sort by:</label>
                 <div class="sort-dropdown">
-                  <select id="sort-select" aria-label="Sort products">
-                    <option value="popularity">Popularity</option>
-                    <option value="newest">Newest</option>
-                    <option value="price-low">Price: Low to High</option>
-                    <option value="price-high">Price: High to Low</option>
-                  </select>
-                  <svg
-                    class="chevron-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  >
-                    <path d="M6 9l6 6 6-6" />
-                  </svg>
+                  <button class="sort-dropdown-btn" id="sort-dropdown-btn">
+                    <span id="sort-display">Popularity</span>
+                    <svg
+                      class="chevron-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </button>
+                  <div class="dropdown-menu sort-dropdown-menu">
+                    <div class="dropdown-item" data-value="popularity">
+                      Popularity
+                    </div>
+                    <div class="dropdown-item" data-value="newest">Newest</div>
+                    <div class="dropdown-item" data-value="price-low">
+                      Price: Low to High
+                    </div>
+                    <div class="dropdown-item" data-value="price-high">
+                      Price: High to Low
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

@@ -64,7 +64,8 @@ class CartManager {
           <img src="${item.image}" alt="${item.name}">
         </div>
         <div class="item-details">
-          <h4>${item.name}</h4>
+          <div class="item-brand">${item.brand || 'Brand'}</div>
+          <h4 class="item-name">${item.name}</h4>
           <p class="item-price">${item.price}</p>
         </div>
         <div class="item-actions">
@@ -97,6 +98,7 @@ class CartManager {
           <span>₦${total.toLocaleString()}</span>
         </div>
         <button id="proceed-checkout" class="checkout-btn">Proceed to Checkout</button>
+        <a href="index.html" class="continue-shopping-btn">Continue Shopping</a>
       </div>
     `;
   }
