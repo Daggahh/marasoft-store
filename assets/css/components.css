@@ -355,6 +355,9 @@
   max-width: 1000px;
   margin: 0 auto;
   padding: 0 2rem;
+  min-height: calc(100vh - 200px);
+  display: flex;
+  flex-direction: column;
 }
 
 .orders-page h2 {
@@ -368,12 +371,25 @@
   background-clip: text;
 }
 
+.orders-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+}
+
 .empty-orders {
   text-align: center;
-  padding: 4rem 2rem;
+  padding: 2rem 1rem;
   background: var(--surface-color);
   border-radius: 16px;
   box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  width: fit-content;
 }
 
 .empty-orders svg {
@@ -382,7 +398,7 @@
 }
 
 .empty-orders h3 {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   margin-bottom: 1rem;
   color: var(--text-primary);
 }
@@ -390,7 +406,7 @@
 .empty-orders p {
   color: var(--text-secondary);
   margin-bottom: 2rem;
-  font-size: 1.125rem;
+  max-width: 400px;
 }
 
 .order-card {

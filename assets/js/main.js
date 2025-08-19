@@ -62,6 +62,7 @@ class ShoppingCart {
       this.cart.push({
         id: product.id,
         name: product.name,
+        brand: product.brand,
         price: product.price,
         image: product.image,
         quantity: 1,
@@ -151,6 +152,7 @@ class ShoppingCart {
         const cartItem = {
           id: product.id,
           name: product.name,
+          brand: product.brand,
           price: `₦${product.price.toLocaleString()}`,
           image: product.thumbnailUrl,
         };

@@ -26,21 +26,41 @@ class CartManager {
   displayCart() {
     const cartItems = document.getElementById("cart-items");
     const cartSummary = document.getElementById("cart-summary");
+    const cartContent = document.querySelector(".cart-content");
+    const cartPage = document.querySelector(".cart-page");
 
-    if (!cartItems || !cartSummary) return;
+    if (!cartItems || !cartSummary || !cartContent || !cartPage) return;
 
     if (this.cart.length === 0) {
-      cartItems.innerHTML = `
-        <div class="empty-cart">
-          <h3>Your cart is empty</h3>
-          <p>Add some amazing products to your cart!</p>
-          <a href="index.html" class="continue-shopping-btn">Continue Shopping</a>
-        </div>
-      `;
-      cartSummary.innerHTML = "";
+      cartContent.style.display = "none";
+      cartPage.classList.remove("has-content");
+      
+      const existingEmptyState = cartPage.querySelector(".empty-cart");
+      if (!existingEmptyState) {
+        cartPage.innerHTML += `
+          <div class="empty-cart">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+              <path d="M3 6h18"/>
+              <path d="M16 10a4 4 0 0 1-8 0"/>
+            </svg>
+            <h3>Your cart is empty</h3>
+            <p>Add some amazing products to your cart!</p>
+            <a href="index.html" class="continue-shopping-btn">Continue Shopping</a>
+          </div>
+        `;
+      }
       return;
     }
 
+    cartPage.classList.add("has-content");
+    cartContent.style.display = "grid";
+    const existingEmptyState = document.querySelector(".empty-cart");
+    if (existingEmptyState) {
+      existingEmptyState.remove();
+    }
+
+    cartSummary.style.display = "block";
     let total = 0;
     let itemsHTML = "";
 
@@ -64,7 +84,7 @@ class CartManager {
           <img src="${item.image}" alt="${item.name}">
         </div>
         <div class="item-details">
-          <div class="item-brand">${item.brand || 'Brand'}</div>
+          <div class="item-brand">${item.brand}</div>
           <h4 class="item-name">${item.name}</h4>
           <p class="item-price">${item.price}</p>
         </div>

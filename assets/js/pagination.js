@@ -541,6 +541,7 @@ class ProductManager {
           const cartItem = {
             id: product.id,
             name: product.name,
+            brand: product.brand,
             price: `₦${product.price.toLocaleString()}`,
             image: product.thumbnailUrl,
           };
