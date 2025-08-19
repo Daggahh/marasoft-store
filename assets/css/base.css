@@ -148,17 +148,6 @@ body {
   display: block;
 }
 
-.success-message {
-  color: var(--success-color);
-  font-size: 0.875rem;
-  font-weight: 500;
-  display: none;
-}
-
-.success-message.show {
-  display: block;
-}
-
 .password-toggle {
   position: absolute;
   right: 1rem;
@@ -214,6 +203,10 @@ body {
 @media (max-width: 768px) {
   .container {
     padding: 1rem;
+  }
+
+  .isIndex {
+    padding: 0rem;
   }
 
   .form-group input {

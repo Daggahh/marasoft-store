@@ -9,33 +9,162 @@ class ShoppingCart {
   }
 
   loadCart() {
-    const saved = localStorage.getItem("marasoft_cart");
-    return saved ? JSON.parse(saved) : [];
+    const currentUser = this.getCurrentUser();
+    if (!currentUser || currentUser === "guest") {
+      return [];
+    }
+    const allCarts = JSON.parse(localStorage.getItem("marasoft_cart") || "{}");
+    return allCarts[currentUser] || [];
   }
 
   saveCart() {
-    localStorage.setItem("marasoft_cart", JSON.stringify(this.cart));
+    const currentUser = this.getCurrentUser();
+    if (!currentUser || currentUser === "guest") {
+      return;
+    }
+    const allCarts = JSON.parse(localStorage.getItem("marasoft_cart") || "{}");
+    allCarts[currentUser] = this.cart;
+    localStorage.setItem("marasoft_cart", JSON.stringify(allCarts));
+  }
+
+  getCurrentUser() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlUser = urlParams.get("username");
+    const storedUser = localStorage.getItem("current_user");
+
+    if (urlUser) {
+      localStorage.setItem("current_user", urlUser);
+      return urlUser;
+    }
+
+    return storedUser || "guest";
   }
 
   addToCart(product) {
-    this.cart.push({
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      image: product.image,
-      addedAt: new Date().toISOString(),
-    });
+    const currentUser = this.getCurrentUser();
+    if (!currentUser || currentUser === "guest") {
+      this.showTopNotification("Please log in to add items to cart", "error");
+      return;
+    }
+
+    const existingItem = this.cart.find((item) => item.id === product.id);
+
+    if (existingItem) {
+      existingItem.quantity = (existingItem.quantity || 1) + 1;
+      this.showTopNotification("✓ Item quantity has been updated", "success");
+    } else {
+      this.cart.push({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.image,
+        quantity: 1,
+        addedAt: new Date().toISOString(),
+      });
+      this.showTopNotification("✓ Product added successfully", "success");
+    }
 
     this.saveCart();
     this.updateCartCount();
-    this.showNotification(`${product.name} added to cart!`);
+    this.updateProductButtons();
+  }
+
+  removeFromCart(productId) {
+    const currentUser = this.getCurrentUser();
+    if (!currentUser || currentUser === "guest") {
+      return;
+    }
+
+    const existingItem = this.cart.find((item) => item.id === productId);
+
+    if (existingItem) {
+      if (existingItem.quantity > 1) {
+        existingItem.quantity--;
+        this.showTopNotification("✓ Item quantity has been updated", "success");
+      } else {
+        this.cart = this.cart.filter((item) => item.id !== productId);
+        this.showTopNotification(
+          "✓ Product was removed from cart successfully",
+          "success"
+        );
+      }
+    }
+
+    this.saveCart();
+    this.updateCartCount();
+    this.updateProductButtons();
   }
 
   updateCartCount() {
     const countElement = document.querySelector(".cart-count");
     if (countElement) {
-      countElement.textContent = this.cart.length;
+      const totalItems = this.cart.reduce(
+        (sum, item) => sum + (item.quantity || 1),
+        0
+      );
+      countElement.textContent = totalItems;
     }
+  }
+
+  updateProductButtons() {
+    document.querySelectorAll(".product-card").forEach((card) => {
+      const productId = parseInt(card.dataset.productId);
+      const cartItem = this.cart.find((item) => item.id === productId);
+      const button = card.querySelector(".add-to-cart-btn");
+
+      if (cartItem && button) {
+        button.classList.add("in-cart");
+        button.innerHTML = `
+          <div class="quantity-controls">
+            <button class="quantity-btn" onclick="event.stopPropagation(); window.shoppingCart.removeFromCart(${productId})">-</button>
+            <span class="quantity-display">${cartItem.quantity || 1}</span>
+            <button class="quantity-btn" onclick="event.stopPropagation(); window.shoppingCart.addToCartFromButton(${productId})">+</button>
+          </div>
+        `;
+      }
+    });
+  }
+
+  addToCartFromButton(productId) {
+    const productCard = document.querySelector(
+      `[data-product-id="${productId}"]`
+    );
+    if (productCard && window.productManager) {
+      const product = window.productManager.products.find(
+        (p) => p.id === productId
+      );
+      if (product) {
+        const cartItem = {
+          id: product.id,
+          name: product.name,
+          price: `₦${product.price.toLocaleString()}`,
+          image: product.thumbnailUrl,
+        };
+        this.addToCart(cartItem);
+      }
+    }
+  }
+
+  showTopNotification(message, type = "success") {
+    const notification =
+      document.getElementById("top-notification") ||
+      this.createTopNotification();
+
+    notification.className = `top-notification ${type}`;
+    notification.textContent = message;
+    notification.classList.add("show");
+
+    setTimeout(() => {
+      notification.classList.remove("show");
+    }, 3000);
+  }
+
+  createTopNotification() {
+    const notification = document.createElement("div");
+    notification.id = "top-notification";
+    notification.className = "top-notification";
+    document.body.appendChild(notification);
+    return notification;
   }
 
   showNotification(message) {

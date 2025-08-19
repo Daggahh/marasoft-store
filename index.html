@@ -3,12 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gaming Store - Marasoft Store</title>
+    <title>Marasoft Store - Your Everything Store</title>
     <link rel="stylesheet" href="assets/css/style.css" />
   </head>
   <body>
-    <div class="container" style="min-height: 100vh">
-      <div class="background background-texture"></div>
+    <div class="container isIndex" style="min-height: 100vh">
+      <div class="background"></div>
+
+      <div class="top-notification" id="top-notification"></div>
 
       <header class="site-header">
         <div class="header-content">
@@ -17,9 +19,59 @@
           </div>
           <nav class="nav-menu">
             <a href="cart.html" class="cart-link">
-              Cart <span class="cart-count">0</span>
+              <div class="cart-icon-container">
+                <svg
+                  class="cart-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+                  <path d="M3 6h18" />
+                  <path d="M16 10a4 4 0 01-8 0" />
+                </svg>
+                <span class="cart-count">0</span>
+              </div>
+              <span class="desktop-text">Cart</span>
             </a>
-            <a href="php/logout.php" class="nav-link">Logout</a>
+            <div class="user-dropdown">
+              <button class="user-dropdown-btn">
+                <svg
+                  class="user-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                <span class="desktop-text">
+                  <span class="user-greeting"
+                    >Hi, <span id="username-display">User</span></span
+                  ></span
+                >
+                <svg
+                  class="chevron-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
+              <div class="dropdown-menu">
+                <a href="orders.html" class="dropdown-item orders-link"
+                  >Orders</a
+                >
+                <div class="dropdown-divider"></div>
+                <a href="php/logout.php" class="dropdown-item logout-link"
+                  >Logout</a
+                >
+              </div>
+            </div>
           </nav>
         </div>
       </header>
@@ -30,52 +82,67 @@
           style="max-width: 1200px; margin: 0 auto; padding: 0 1rem"
         >
           <section class="hero-section">
-            <h2>Ultimate Gaming Experience</h2>
+            <h2>Discover Everything You Need</h2>
             <p>
-              Discover premium gaming gear, consoles, and accessories for the
-              ultimate gaming setup
+              From electronics and home essentials to fashion and lifestyle
+              products - your one-stop marketplace for quality items at great
+              prices
             </p>
           </section>
 
-          <div class="sort-container">
-            <div class="sort-selector">
-              <label for="sort-select">Sort by:</label>
-              <select id="sort-select">
-                <option value="popularity">Popularity</option>
-                <option value="newest">Newest</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-              </select>
+          <div class="products-section">
+            <div class="section-header">
+              <h3>All Products <span id="products-count">(30)</span></h3>
+              <div class="sort-selector">
+                <label for="sort-select">Sort by:</label>
+                <select id="sort-select">
+                  <option value="popularity">Popularity</option>
+                  <option value="newest">Newest</option>
+                  <option value="price-low">Price: Low to High</option>
+                  <option value="price-high">Price: High to Low</option>
+                </select>
+              </div>
             </div>
-            <div class="page-size-selector">
-              <label for="page-size">Show:</label>
-              <select id="page-size">
-                <option value="12">12 per page</option>
-                <option value="24">24 per page</option>
-                <option value="48">48 per page</option>
-              </select>
+
+            <section class="products-grid" id="products-grid">
+              <!-- Products will be populated by JavaScript -->
+            </section>
+
+            <div class="pagination-container" id="pagination-container">
+              <!-- Pagination will be populated by JavaScript -->
             </div>
-          </div>
-
-          <div class="results-info" id="results-info">
-            Showing 1-12 of 30 results
-          </div>
-
-          <section class="products-grid" id="products-grid">
-            <!-- Products will be populated by JavaScript -->
-          </section>
-
-          <div class="pagination-container" id="pagination-container">
-            <!-- Pagination will be populated by JavaScript -->
           </div>
         </div>
       </main>
 
       <footer class="site-footer">
         <div class="container">
-          <p>&copy; 2024 Marasoft Store. All rights reserved.</p>
+          <div class="footer-content">
+            <p>&copy; 2025 Marasoft Store. All rights reserved.</p>
+            <p>Your trusted marketplace for quality products</p>
+          </div>
         </div>
       </footer>
+
+      <button
+        class="scroll-to-top"
+        id="scroll-to-top"
+        aria-label="Scroll to top"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m18 15-6-6-6 6" />
+        </svg>
+      </button>
     </div>
 
     <script src="assets/js/main.js"></script>
@@ -96,20 +163,55 @@
             ? decodeURIComponent(username)
             : storedNewUser || "User";
 
+          document.getElementById("username-display").textContent = displayName;
+
           if (
             storedNewUser &&
             storedNewUser.toLowerCase() === (username || "").toLowerCase()
           ) {
-            // First login after registration
             window.shoppingCart.showSignupNotification(displayName);
             localStorage.removeItem("just_registered_username");
           } else {
-            // Returning user login
             window.shoppingCart.showLoginNotification(displayName);
           }
 
-          const newUrl = window.location.pathname;
-          window.history.replaceState({}, document.title, newUrl);
+          localStorage.setItem("current_user", displayName);
+          const basePath = window.location.pathname.replace(/index\.html$/, "");
+          window.history.replaceState({}, document.title, basePath);
+        }
+
+        const userDropdown = document.querySelector(".user-dropdown");
+        const dropdownBtn = document.querySelector(".user-dropdown-btn");
+        const dropdownMenu = document.querySelector(".dropdown-menu");
+
+        dropdownBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          dropdownMenu.classList.toggle("show");
+          userDropdown.classList.toggle("open");
+        });
+
+        document.addEventListener("click", () => {
+          dropdownMenu.classList.remove("show");
+          userDropdown.classList.remove("open");
+        });
+
+        const scrollToTopBtn = document.getElementById("scroll-to-top");
+        window.addEventListener("scroll", () => {
+          if (window.pageYOffset > 300) {
+            scrollToTopBtn.classList.add("show");
+          } else {
+            scrollToTopBtn.classList.remove("show");
+          }
+        });
+
+        scrollToTopBtn.addEventListener("click", () => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        const persistedUser = localStorage.getItem("current_user");
+        if (persistedUser) {
+          const nameEl = document.getElementById("username-display");
+          if (nameEl) nameEl.textContent = persistedUser;
         }
       });
     </script>
