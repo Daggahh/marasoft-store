@@ -93,14 +93,15 @@
           <div class="products-section">
             <div class="section-header">
               <h3>All Products <span id="products-count">(30)</span></h3>
-              <div class="sort-selector">
+              <div class="sort-selector" id="sort-wrapper">
                 <label for="sort-select">Sort by:</label>
-                <select id="sort-select">
+                <select id="sort-select" aria-label="Sort products">
                   <option value="popularity">Popularity</option>
                   <option value="newest">Newest</option>
                   <option value="price-low">Price: Low to High</option>
                   <option value="price-high">Price: High to Low</option>
                 </select>
+                <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
               </div>
             </div>
 
@@ -149,6 +150,12 @@
     <script src="assets/js/pagination.js"></script>
     <script>
       document.addEventListener("DOMContentLoaded", function () {
+        const sortWrapper = document.getElementById("sort-wrapper");
+        const sortSelect = document.getElementById("sort-select");
+        if (sortWrapper && sortSelect) {
+          sortSelect.addEventListener("focus", () => sortWrapper.classList.add("open"));
+          sortSelect.addEventListener("blur", () => sortWrapper.classList.remove("open"));
+        }
         const urlParams = new URLSearchParams(window.location.search);
         const loginSuccess = urlParams.get("login");
         const username = urlParams.get("username");
@@ -212,6 +219,9 @@
         if (persistedUser) {
           const nameEl = document.getElementById("username-display");
           if (nameEl) nameEl.textContent = persistedUser;
+        } else {
+          const nameEl = document.getElementById("username-display");
+          if (nameEl) nameEl.textContent = "User";
         }
       });
     </script>
