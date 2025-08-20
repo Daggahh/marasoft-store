@@ -82,17 +82,29 @@ class CheckoutManager {
     const phone = document.getElementById("phone").value.trim();
 
     if (!fullname || fullname.length < 2) {
-      if (window.shoppingCart) window.shoppingCart.showNotification("Please enter a valid full name", "error");
+      if (window.shoppingCart)
+        window.shoppingCart.showNotification(
+          "Please enter a valid full name",
+          "error"
+        );
       return false;
     }
 
     if (!this.validateEmail(email)) {
-      if (window.shoppingCart) window.shoppingCart.showNotification("Please enter a valid email address", "error");
+      if (window.shoppingCart)
+        window.shoppingCart.showNotification(
+          "Please enter a valid email address",
+          "error"
+        );
       return false;
     }
 
     if (!phone || phone.length < 10) {
-      if (window.shoppingCart) window.shoppingCart.showNotification("Please enter a valid phone number", "error");
+      if (window.shoppingCart)
+        window.shoppingCart.showNotification(
+          "Please enter a valid phone number",
+          "error"
+        );
       return false;
     }
 
@@ -148,7 +160,11 @@ class CheckoutManager {
       }
     } catch (error) {
       console.error("Payment error:", error);
-      if (window.shoppingCart) window.shoppingCart.showNotification("Payment initialization failed. Please try again.", "error");
+      if (window.shoppingCart)
+        window.shoppingCart.showNotification(
+          "Payment initialization failed. Please try again.",
+          "error"
+        );
       payBtn.disabled = false;
       payBtn.textContent = "Complete Payment";
     }

@@ -16,9 +16,12 @@ if (($status === 'successful' || $status === 'success') && $reference) {
 } elseif ($status === 'cancelled' || $status === 'canceled') {
     $orderStatus = 'cancelled';
     $orderMessage = 'Payment was cancelled. Please try again.';
-} else {
+} elseif ($status === 'failed' || empty($reference)) {
     $orderStatus = 'failed';
-    $orderMessage = 'Payment failed. Please contact support.';
+    $orderMessage = 'Payment could not be processed. Please try again or contact support.';
+} else {
+    $orderStatus = 'pending';
+    $orderMessage = 'Payment status is being verified. Please check your orders page.';
 }
 
 if ($reference) {
@@ -76,10 +79,13 @@ if ($reference) {
                             <?php endif; ?>
                         </div>
                     <?php endif; ?>
+                    
                     <div class="action-buttons">
                         <a href="index.html" class="btn-primary-checkout">Continue Shopping</a>
                         <?php if ($orderStatus === 'processing'): ?>
                             <a href="orders.html" class="btn-secondary-checkout">View Orders</a>
+                        <?php elseif ($orderStatus === 'failed' || $orderStatus === 'cancelled'): ?>
+                            <a href="cart.html" class="btn-secondary-checkout">Try Again</a>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -109,4 +115,4 @@ if ($reference) {
     </script>
     <script src="assets/js/app.js"></script>
 </body>
-</html> 
+</html>

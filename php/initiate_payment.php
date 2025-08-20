@@ -24,7 +24,7 @@ foreach ($requiredFields as $field) {
 }
 
 try {
-    $amount = floatval(str_replace(['₦', ','], '', $input['amount']));
+    $amount = intval(str_replace(['₦', ','], '', $input['amount']));
     
     $paymentData = [
         'public_key' => MARASOFT_PUBLIC_KEY,
@@ -85,4 +85,4 @@ try {
 } catch (Exception $e) {
     sendJsonResponse(false, 'Payment initiation error: ' . $e->getMessage());
 }
-?> 
+?>
