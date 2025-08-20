@@ -82,17 +82,17 @@ class CheckoutManager {
     const phone = document.getElementById("phone").value.trim();
 
     if (!fullname || fullname.length < 2) {
-      this.showError("Please enter a valid full name");
+      if (window.shoppingCart) window.shoppingCart.showNotification("Please enter a valid full name", "error");
       return false;
     }
 
     if (!this.validateEmail(email)) {
-      this.showError("Please enter a valid email address");
+      if (window.shoppingCart) window.shoppingCart.showNotification("Please enter a valid email address", "error");
       return false;
     }
 
     if (!phone || phone.length < 10) {
-      this.showError("Please enter a valid phone number");
+      if (window.shoppingCart) window.shoppingCart.showNotification("Please enter a valid phone number", "error");
       return false;
     }
 
@@ -117,11 +117,12 @@ class CheckoutManager {
 
       const paymentData = {
         merchant_tx_ref: reference,
-        redirect_url: window.location.origin + "/checkout-success.php",
+        merchant_ref: reference,
+        redirect_url: window.appManager.getBaseUrl() + "checkout-success.php",
         name: customerData.fullname,
         email_address: customerData.email,
         phone_number: customerData.phone,
-        amount: (this.totalAmount * 100).toString(),
+        amount: this.totalAmount.toString(),
         currency: "NGN",
         description: `Payment for ${this.cart.reduce(
           (sum, item) => sum + (item.quantity || 1),
@@ -143,11 +144,11 @@ class CheckoutManager {
         this.saveCompletedOrder(customerData, reference);
         window.location.href = result.data.checkout_url;
       } else {
-        throw new Error(result.message || "Payment initialization failed");
+        throw new Error(result.message || "Payment initiation failed");
       }
     } catch (error) {
       console.error("Payment error:", error);
-      this.showError("Payment initialization failed. Please try again.");
+      if (window.shoppingCart) window.shoppingCart.showNotification("Payment initialization failed. Please try again.", "error");
       payBtn.disabled = false;
       payBtn.textContent = "Complete Payment";
     }
@@ -164,7 +165,7 @@ class CheckoutManager {
     };
 
     window.appManager.saveUserOrder(order);
-    
+
     this.saveOrderToDatabase(customerData, reference);
   }
 
@@ -177,43 +178,24 @@ class CheckoutManager {
         customer_phone: customerData.phone,
         items: JSON.stringify(this.cart),
         total_amount: `₦${this.totalAmount.toLocaleString()}`,
-        user_id: window.appManager.getCurrentUser() || 'guest'
+        user_id: window.appManager.getCurrentUser() || "guest",
       };
 
-      const response = await fetch('php/save_order.php', {
-        method: 'POST',
+      const response = await fetch("php/save_order.php", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(orderData),
       });
 
       const result = await response.json();
       if (!result.status) {
-        console.error('Failed to save order to database:', result.message);
+        console.error("Failed to save order to database:", result.message);
       }
     } catch (error) {
-      console.error('Error saving order to database:', error);
+      console.error("Error saving order to database:", error);
     }
-  }
-
-  showError(message) {
-    let errorEl = document.querySelector(".error-message");
-    if (!errorEl) {
-      errorEl = document.createElement("div");
-      errorEl.className = "error-message";
-      const checkoutForm = document.querySelector(".checkout-form");
-      if (checkoutForm) {
-        checkoutForm.prepend(errorEl);
-      }
-    }
-
-    errorEl.textContent = message;
-    errorEl.style.display = "block";
-
-    setTimeout(() => {
-      errorEl.style.display = "none";
-    }, 5000);
   }
 }
 

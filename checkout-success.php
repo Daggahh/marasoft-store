@@ -5,15 +5,15 @@ require_once 'includes/functions.php';
 
 $transactionId = $_GET['transaction_id'] ?? '';
 $status = $_GET['status'] ?? '';
-$reference = $_GET['tx_ref'] ?? '';
+$reference = $_GET['tx_ref'] ?? ($_GET['ref'] ?? '');
 
 $orderStatus = 'pending';
 $orderMessage = '';
 
-if ($status === 'successful' && $transactionId && $reference) {
+if (($status === 'successful' || $status === 'success') && $reference) {
     $orderStatus = 'processing';
     $orderMessage = 'Payment completed successfully! Your order is being processed.';
-} elseif ($status === 'cancelled') {
+} elseif ($status === 'cancelled' || $status === 'canceled') {
     $orderStatus = 'cancelled';
     $orderMessage = 'Payment was cancelled. Please try again.';
 } else {
@@ -21,12 +21,10 @@ if ($status === 'successful' && $transactionId && $reference) {
     $orderMessage = 'Payment failed. Please contact support.';
 }
 
-// Update order status in database if we have a reference
 if ($reference) {
     updateOrderStatus($reference, $orderStatus);
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -38,7 +36,6 @@ if ($reference) {
 <body>
     <div class="container isIndex">
         <div class="background background-texture"></div>
-
         <header class="site-header">
             <div class="header-content">
                 <div class="logo">
@@ -46,7 +43,6 @@ if ($reference) {
                 </div>
             </div>
         </header>
-
         <main class="main-content">
             <div class="payment-status-page">
                 <div class="status-card">
@@ -70,10 +66,8 @@ if ($reference) {
                             </svg>
                         <?php endif; ?>
                     </div>
-                    
                     <h2><?php echo ucfirst($orderStatus); ?></h2>
                     <p class="status-message"><?php echo $orderMessage; ?></p>
-                    
                     <?php if ($reference): ?>
                         <div class="reference-info">
                             <p><strong>Reference:</strong> <?php echo htmlspecialchars($reference); ?></p>
@@ -82,7 +76,6 @@ if ($reference) {
                             <?php endif; ?>
                         </div>
                     <?php endif; ?>
-                    
                     <div class="action-buttons">
                         <a href="index.html" class="btn-primary-checkout">Continue Shopping</a>
                         <?php if ($orderStatus === 'processing'): ?>
@@ -92,14 +85,28 @@ if ($reference) {
                 </div>
             </div>
         </main>
-
         <footer class="site-footer unique-footer">
             <div class="container">
                 <p>&copy; 2025 Marasoft Store. All rights reserved.</p>
             </div>
         </footer>
     </div>
-
+    <script>
+      (function syncLocalOrders(){
+        try {
+          var ref = <?php echo json_encode($reference); ?>;
+          var status = <?php echo json_encode($orderStatus); ?>;
+          var user = localStorage.getItem('current_user') || 'guest';
+          var all = JSON.parse(localStorage.getItem('user_orders') || '{}');
+          var list = all[user] || [];
+          var found = false;
+          for (var i=0;i<list.length;i++){
+            if (list[i].id === ref){ list[i].status = status; found = true; break; }
+          }
+          if (found){ all[user] = list; localStorage.setItem('user_orders', JSON.stringify(all)); }
+        } catch (e) {}
+      })();
+    </script>
     <script src="assets/js/app.js"></script>
 </body>
 </html> 

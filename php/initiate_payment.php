@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once '../config/config.php';
 require_once '../config/database.php';
 require_once '../includes/functions.php';
 
@@ -23,24 +24,28 @@ foreach ($requiredFields as $field) {
 }
 
 try {
-    $publicKey = "MSFT_live_S4X0Q0AQOVGR0AAX3I55BKLOUFZM6R0";
+    $amount = floatval(str_replace(['₦', ','], '', $input['amount']));
     
     $paymentData = [
-        'public_key' => $publicKey,
-        'request_type' => 'live',
+        'public_key' => MARASOFT_PUBLIC_KEY,
+        'request_type' => MARASOFT_REQUEST_TYPE,
         'merchant_tx_ref' => sanitizeInput($input['merchant_tx_ref']),
+        'merchant_ref' => sanitizeInput($input['merchant_tx_ref']),
         'redirect_url' => sanitizeInput($input['redirect_url']),
         'name' => sanitizeInput($input['name']),
         'email_address' => sanitizeInput($input['email_address']),
         'phone_number' => sanitizeInput($input['phone_number']),
-        'amount' => sanitizeInput($input['amount']),
+        'amount' => $amount,
         'currency' => sanitizeInput($input['currency']),
         'user_bear_charge' => 'no',
+        'preferred_payment_option' => $input['preferred_payment_option'] ?? null,
+        'webhook_url' => $input['webhook_url'] ?? null,
         'description' => sanitizeInput($input['description'] ?? 'Payment from Marasoft Store')
     ];
+    $paymentData = array_filter($paymentData, fn($v) => $v !== null && $v !== '');
     
     $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, 'https://checkout.marasoftpay.live/initiate_transaction');
+    curl_setopt($ch, CURLOPT_URL, MARASOFT_API_URL . '/initiate_transaction');
     curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['data' => $paymentData]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once '../config/config.php';
 require_once '../config/database.php';
 require_once '../includes/functions.php';
 
@@ -16,16 +17,14 @@ if (!isset($input['reference'])) {
 $reference = sanitizeInput($input['reference']);
 
 try {
-    $publicKey = "MSFT_live_S4X0Q0AQOVGR0AAX3I55BKLOUFZM6R0";
-    
     $verificationData = [
-        'public_key' => $publicKey,
-        'request_type' => 'live',
+        'public_key' => MARASOFT_PUBLIC_KEY,
+        'request_type' => MARASOFT_REQUEST_TYPE,
         'transaction_reference' => $reference
     ];
     
     $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, 'https://checkout.marasoftpay.live/verify_transaction');
+    curl_setopt($ch, CURLOPT_URL, MARASOFT_API_URL . '/verify_transaction');
     curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['data' => $verificationData]));
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

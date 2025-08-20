@@ -25,8 +25,6 @@ foreach ($requiredFields as $field) {
 try {
     $userId = $input['user_id'] ?? 'guest';
     
-    // For now, we'll use a simple approach since we don't have user authentication fully set up
-    // In a real application, you'd get the user ID from the session
     $orderId = saveOrder($userId, $input['reference'], [
         'fullname' => $input['customer_name'],
         'email' => $input['customer_email'],

@@ -1,13 +1,10 @@
 <?php
-// Database configuration
-// For development with SQLite (file-based database)
 class Database {
     private static $instance = null;
     private $connection;
     
     private function __construct() {
         try {
-            // Create SQLite database file if it doesn't exist
             $this->connection = new PDO('sqlite:' . __DIR__ . '/store.db');
             $this->connection->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $this->createTables();
@@ -49,8 +46,7 @@ class Database {
             total_amount TEXT NOT NULL,
             status TEXT DEFAULT 'pending',
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (user_id) REFERENCES users(id)
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )";
         $this->connection->exec($sql);
     }

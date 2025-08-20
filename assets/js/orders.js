@@ -45,6 +45,15 @@ class OrdersManager {
   }
 
   createOrderCard(order) {
+    const statusClass =
+      order.status === "processing"
+        ? "success"
+        : order.status === "cancelled"
+        ? "cancelled"
+        : order.status === "failed"
+        ? "error"
+        : "pending";
+
     return `
       <div class="order-card">
         <div class="order-header">
@@ -54,7 +63,7 @@ class OrdersManager {
               order.date
             ).toLocaleDateString()}</span>
           </div>
-          <span class="order-status ${order.status}">${order.status}</span>
+          <span class="order-status ${statusClass}">${order.status}</span>
         </div>
         <div class="order-items">
           ${order.items.map((item) => this.createOrderItem(item)).join("")}

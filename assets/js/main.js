@@ -48,7 +48,7 @@ class ShoppingCart {
 
   addToCart(product) {
     const currentUser = this.getCurrentUser();
-    if (!currentUser || currentUser === "guest") {
+    if (!currentUser || currentUser === "guest" || currentUser === "User") {
       this.showTopNotification("Please log in to add items to cart", "error");
       return;
     }
@@ -180,9 +180,16 @@ class ShoppingCart {
     return notification;
   }
 
-  showNotification(message) {
+  showNotification(message, type = "success") {
     const notification = document.createElement("div");
     notification.className = "notification";
+    if (type === "error") {
+      notification.style.background = "var(--error-color)";
+    } else if (type === "warning") {
+      notification.style.background = "var(--warning-color)";
+    } else {
+      notification.style.background = "var(--success-color)";
+    }
     notification.textContent = message;
 
     document.body.appendChild(notification);

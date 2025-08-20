@@ -421,6 +421,7 @@
 .order-header {
   display: flex;
   justify-content: space-between;
+  gap: 4px;
   align-items: center;
   margin-bottom: 1rem;
   padding-bottom: 1rem;

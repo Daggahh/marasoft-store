@@ -34,7 +34,7 @@ class CartManager {
     if (this.cart.length === 0) {
       cartContent.style.display = "none";
       cartPage.classList.remove("has-content");
-      
+
       const existingEmptyState = cartPage.querySelector(".empty-cart");
       if (!existingEmptyState) {
         cartPage.innerHTML += `
@@ -134,13 +134,13 @@ class CartManager {
       if (newQuantity > 0) {
         item.quantity = newQuantity;
         window.shoppingCart.showTopNotification(
-          "✅ Item quantity has been updated",
+          "✔ Item quantity has been updated",
           "success"
         );
       } else {
         this.cart.splice(index, 1);
         window.shoppingCart.showTopNotification(
-          "✅ Product was removed from cart successfully",
+          "✔ Product was removed from cart successfully",
           "success"
         );
       }
@@ -156,7 +156,7 @@ class CartManager {
     this.displayCart();
     window.shoppingCart.updateCartCount();
     window.shoppingCart.showTopNotification(
-      "✅ Product was removed from cart successfully",
+      "✔ Product was removed from cart successfully",
       "success"
     );
   }

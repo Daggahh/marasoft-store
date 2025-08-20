@@ -182,6 +182,16 @@ class AppManager {
     allOrders[this.currentUser].push(order);
     localStorage.setItem("user_orders", JSON.stringify(allOrders));
   }
+
+  getBaseUrl() {
+    const { origin, pathname } = window.location;
+    const parts = pathname.split("/");
+    if (parts.length > 2) {
+      parts.pop();
+      return origin + parts.join("/") + "/";
+    }
+    return origin + "/";
+  }
 }
 
 let appManager;
