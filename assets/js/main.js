@@ -57,7 +57,7 @@ class ShoppingCart {
 
     if (existingItem) {
       existingItem.quantity = (existingItem.quantity || 1) + 1;
-      this.showTopNotification("✅ Product added successfully", "success");
+      this.showTopNotification("✔ Product added successfully", "success");
     } else {
       this.cart.push({
         id: product.id,
@@ -68,7 +68,7 @@ class ShoppingCart {
         quantity: 1,
         addedAt: new Date().toISOString(),
       });
-      this.showTopNotification("✅ Product added successfully", "success");
+      this.showTopNotification("✔ Product added successfully", "success");
     }
 
     this.saveCart();
@@ -87,14 +87,11 @@ class ShoppingCart {
     if (existingItem) {
       if (existingItem.quantity > 1) {
         existingItem.quantity--;
-        this.showTopNotification(
-          "✅ Item quantity has been updated",
-          "success"
-        );
+        this.showTopNotification("✔ Item quantity has been updated", "success");
       } else {
         this.cart = this.cart.filter((item) => item.id !== productId);
         this.showTopNotification(
-          "✅ Product was removed from cart successfully",
+          "✔ Product was removed from cart successfully",
           "success"
         );
       }

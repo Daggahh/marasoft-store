@@ -37,6 +37,22 @@ class Database {
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )";
         $this->connection->exec($sql);
+        
+        $sql = "CREATE TABLE IF NOT EXISTS orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            reference TEXT UNIQUE NOT NULL,
+            user_id INTEGER NOT NULL,
+            customer_name TEXT NOT NULL,
+            customer_email TEXT NOT NULL,
+            customer_phone TEXT NOT NULL,
+            items TEXT NOT NULL,
+            total_amount TEXT NOT NULL,
+            status TEXT DEFAULT 'pending',
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )";
+        $this->connection->exec($sql);
     }
 }
 ?>

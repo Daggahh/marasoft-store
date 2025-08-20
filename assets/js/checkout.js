@@ -116,14 +116,12 @@ class CheckoutManager {
       const reference = window.appManager.generateReference();
 
       const paymentData = {
-        public_key: "MSFT_live_S4X0Q0AQOVGR0AAX3I55BKLOUFZM6R0",
-        request_type: "live",
         merchant_tx_ref: reference,
-        redirect_url: window.location.origin + "/payment-success.html",
+        redirect_url: window.location.origin + "/checkout-success.php",
         name: customerData.fullname,
         email_address: customerData.email,
         phone_number: customerData.phone,
-        amount: this.totalAmount * 100,
+        amount: (this.totalAmount * 100).toString(),
         currency: "NGN",
         description: `Payment for ${this.cart.reduce(
           (sum, item) => sum + (item.quantity || 1),
@@ -131,22 +129,19 @@ class CheckoutManager {
         )} items from Marasoft Store`,
       };
 
-      const response = await fetch(
-        "https://checkout.marasoftpay.com/initiate_transaction",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(paymentData),
-        }
-      );
+      const response = await fetch("php/initiate_payment.php", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(paymentData),
+      });
 
       const result = await response.json();
 
-      if (result.status === "success" && result.checkout_url) {
+      if (result.status === true && result.data.checkout_url) {
         this.saveCompletedOrder(customerData, reference);
-        window.location.href = result.checkout_url;
+        window.location.href = result.data.checkout_url;
       } else {
         throw new Error(result.message || "Payment initialization failed");
       }
@@ -162,13 +157,44 @@ class CheckoutManager {
     const order = {
       id: reference,
       date: new Date().toISOString(),
-      status: "processing",
+      status: "pending",
       customer: customerData,
       items: [...this.cart],
       total: `₦${this.totalAmount.toLocaleString()}`,
     };
 
     window.appManager.saveUserOrder(order);
+    
+    this.saveOrderToDatabase(customerData, reference);
+  }
+
+  async saveOrderToDatabase(customerData, reference) {
+    try {
+      const orderData = {
+        reference: reference,
+        customer_name: customerData.fullname,
+        customer_email: customerData.email,
+        customer_phone: customerData.phone,
+        items: JSON.stringify(this.cart),
+        total_amount: `₦${this.totalAmount.toLocaleString()}`,
+        user_id: window.appManager.getCurrentUser() || 'guest'
+      };
+
+      const response = await fetch('php/save_order.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(orderData),
+      });
+
+      const result = await response.json();
+      if (!result.status) {
+        console.error('Failed to save order to database:', result.message);
+      }
+    } catch (error) {
+      console.error('Error saving order to database:', error);
+    }
   }
 
   showError(message) {

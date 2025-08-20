@@ -438,24 +438,6 @@
   font-size: 0.875rem;
 }
 
-.order-status {
-  padding: 0.5rem 1rem;
-  border-radius: 20px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-transform: capitalize;
-}
-
-.order-status.delivered {
-  background: rgba(16, 185, 129, 0.1);
-  color: var(--success-color);
-}
-
-.order-status.pending {
-  background: rgba(245, 158, 11, 0.1);
-  color: var(--warning-color);
-}
-
 .order-items {
   margin-bottom: 1rem;
 }
